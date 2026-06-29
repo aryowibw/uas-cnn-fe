@@ -1,0 +1,11 @@
+services:
+  fruit-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fruit-frontend
+    ports:
+      - "2027:5173"
+    env_file:
+      - .env
+    restart: unless-stopped

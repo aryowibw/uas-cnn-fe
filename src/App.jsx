@@ -1,19 +1,8 @@
 import { useState } from "react";
 import LiveDetection from "./components/LiveDetection";
+import PredictionResult from "./components/PredictionResult";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-// Mengubah label model menjadi kondisi saja
-const formatConditionLabel = (label) => {
-  if (!label) return "";
-
-  const condition = label.split("_")[0];
-
-  if (condition === "fresh") return "Segar";
-  if (condition === "rotten") return "Busuk";
-
-  return label;
-};
 
 function App() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -96,13 +85,13 @@ function App() {
     <main className="page">
       <section className="card">
         <div className="header">
-          <p className="badge">CNN Image Classification</p>
+          <p className="badge">CNN Multi Task Learning</p>
 
-          <h1>Deteksi Buah Busuk</h1>
+          <h1>Deteksi Kondisi dan Jenis Buah</h1>
 
           <p className="description">
-            Upload gambar buah, lalu sistem akan memprediksi apakah buah segar
-            atau busuk.
+            Upload gambar buah, lalu sistem akan memprediksi kondisi buah dan
+            jenis buah.
           </p>
         </div>
 
@@ -150,18 +139,7 @@ function App() {
         {errorMessage && <p className="errorText">{errorMessage}</p>}
 
         {prediction && (
-          <div className="resultBox">
-            <p className="resultLabel">Hasil Prediksi</p>
-
-            <h2>{formatConditionLabel(prediction.label)}</h2>
-
-            <p>Confidence: {(prediction.confidence * 100).toFixed(2)}%</p>
-
-            <p>
-              Status confidence:{" "}
-              {prediction.is_confident ? "Meyakinkan" : "Kurang meyakinkan"}
-            </p>
-          </div>
+          <PredictionResult title="Hasil Prediksi" prediction={prediction} />
         )}
 
         <div className="actions">

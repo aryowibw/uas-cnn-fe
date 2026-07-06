@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import PredictionResult from "./PredictionResult";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const DETECTION_INTERVAL_MS = 2000;
-
-const formatConditionLabel = (label) => {
-  if (!label) return "";
-
-  const condition = label.split("_")[0];
-
-  if (condition === "fresh") return "Segar";
-  if (condition === "rotten") return "Busuk";
-
-  return label;
-};
 
 function LiveDetection() {
   const videoRef = useRef(null);
@@ -27,6 +17,10 @@ function LiveDetection() {
 
   const sendFrameToPredict = async () => {
     if (!videoRef.current || !canvasRef.current || predictingRef.current) {
+      return;
+    }
+
+    if (!videoRef.current.videoWidth || !videoRef.current.videoHeight) {
       return;
     }
 
@@ -122,6 +116,7 @@ function LiveDetection() {
     setIsCameraActive(false);
     setLivePrediction(null);
     setLiveError("");
+    predictingRef.current = false;
   };
 
   useEffect(() => {
@@ -135,7 +130,7 @@ function LiveDetection() {
       <h2>Live Detection</h2>
 
       <p className="description">
-        Gunakan kamera HP atau laptop untuk mendeteksi kondisi buah secara
+        Gunakan kamera HP atau laptop untuk mendeteksi kondisi dan jenis buah
         otomatis setiap 2 detik.
       </p>
 
@@ -154,18 +149,10 @@ function LiveDetection() {
       {liveError && <p className="errorText">{liveError}</p>}
 
       {livePrediction && (
-        <div className="resultBox">
-          <p className="resultLabel">Hasil Live Detection</p>
-
-          <h2>{formatConditionLabel(livePrediction.label)}</h2>
-
-          <p>Confidence: {(livePrediction.confidence * 100).toFixed(2)}%</p>
-
-          <p>
-            Status confidence:{" "}
-            {livePrediction.is_confident ? "Meyakinkan" : "Kurang meyakinkan"}
-          </p>
-        </div>
+        <PredictionResult
+          title="Hasil Live Detection"
+          prediction={livePrediction}
+        />
       )}
 
       <div className="actions">

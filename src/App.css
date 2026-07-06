@@ -31,6 +31,32 @@ body {
   margin-bottom: 24px;
 }
 
+.liveBox {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.liveBox h2 {
+  margin-bottom: 8px;
+  font-size: 22px;
+}
+
+video.previewImage {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.liveDropdown {
+  margin-bottom: 18px;
+}
+
+.liveToggleButton {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
 .badge {
   display: inline-block;
   margin: 0 0 10px;

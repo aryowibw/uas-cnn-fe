@@ -1,6 +1,19 @@
 import { useState } from "react";
+import LiveDetection from "./components/LiveDetection";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+// Mengubah label model menjadi kondisi saja
+const formatConditionLabel = (label) => {
+  if (!label) return "";
+
+  const condition = label.split("_")[0];
+
+  if (condition === "fresh") return "Segar";
+  if (condition === "rotten") return "Busuk";
+
+  return label;
+};
 
 function App() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -8,6 +21,7 @@ function App() {
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showLiveDetection, setShowLiveDetection] = useState(false);
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -41,13 +55,21 @@ function App() {
     try {
       const response = await fetch(`${API_BASE_URL}/predict`, {
         method: "POST",
-        body: formData
+        body: formData,
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Gagal melakukan prediksi.");
+        let message = "Gagal melakukan prediksi.";
+
+        if (typeof data.detail === "string") {
+          message = data.detail;
+        } else if (data.detail?.message) {
+          message = data.detail.message;
+        }
+
+        throw new Error(message);
       }
 
       setPrediction(data);
@@ -63,6 +85,11 @@ function App() {
     setPreviewUrl("");
     setPrediction(null);
     setErrorMessage("");
+
+    const input = document.getElementById("fileInput");
+    if (input) {
+      input.value = "";
+    }
   };
 
   return (
@@ -70,11 +97,27 @@ function App() {
       <section className="card">
         <div className="header">
           <p className="badge">CNN Image Classification</p>
+
           <h1>Deteksi Buah Busuk</h1>
+
           <p className="description">
             Upload gambar buah, lalu sistem akan memprediksi apakah buah segar
             atau busuk.
           </p>
+        </div>
+
+        <div className="liveDropdown">
+          <button
+            type="button"
+            className="secondaryButton liveToggleButton"
+            onClick={() => setShowLiveDetection(!showLiveDetection)}
+          >
+            {showLiveDetection
+              ? "Tutup Live Detection"
+              : "Buka Live Detection"}
+          </button>
+
+          {showLiveDetection && <LiveDetection />}
         </div>
 
         <div className="uploadBox">
@@ -96,7 +139,11 @@ function App() {
 
         {previewUrl && (
           <div className="previewWrapper">
-            <img src={previewUrl} alt="Preview buah" className="previewImage" />
+            <img
+              src={previewUrl}
+              alt="Preview buah"
+              className="previewImage"
+            />
           </div>
         )}
 
@@ -105,8 +152,11 @@ function App() {
         {prediction && (
           <div className="resultBox">
             <p className="resultLabel">Hasil Prediksi</p>
-            <h2>{prediction.label}</h2>
+
+            <h2>{formatConditionLabel(prediction.label)}</h2>
+
             <p>Confidence: {(prediction.confidence * 100).toFixed(2)}%</p>
+
             <p>
               Status confidence:{" "}
               {prediction.is_confident ? "Meyakinkan" : "Kurang meyakinkan"}
@@ -119,7 +169,11 @@ function App() {
             {loading ? "Memproses..." : "Deteksi"}
           </button>
 
-          <button type="button" className="secondaryButton" onClick={resetForm}>
+          <button
+            type="button"
+            className="secondaryButton"
+            onClick={resetForm}
+          >
             Reset
           </button>
         </div>
